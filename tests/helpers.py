@@ -4,7 +4,6 @@ import jax
 import jax.numpy as jnp
 import jraph
 import numpy as np
-
 from nequix.model import Nequix
 
 

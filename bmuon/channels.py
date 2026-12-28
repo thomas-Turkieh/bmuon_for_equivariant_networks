@@ -15,8 +15,8 @@ Zeroing all slices of a channel removes it exactly from the network.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Optional, Union
 
 import e3nn_jax as e3nn
 import equinox as eqx
@@ -33,7 +33,7 @@ class SliceSpec:
     keypath: str  # jax keystr of the leaf in eqx.filter(model, eqx.is_array)
     layer: int
     role: str  # "A", "B" or "C"
-    ir: Optional[str]  # output irrep of linear_1 (A) or of the path (B); None for C
+    ir: str | None  # output irrep of linear_1 (A) or of the path (B); None for C
     axis: int  # axis of the code-layout weight that is sliced (0: rows, 1: columns)
     channel_ids: np.ndarray  # (size along axis,) global channel id of each slice
     labels: list  # per slice: (path_key or None, ir1, copy); identifies it across pruning
@@ -91,7 +91,7 @@ def cg_nnz(l1: int, l2: int, l3: int) -> int:
     return int((np.abs(cg) > 1e-8).sum())
 
 
-def path_cost(path_key: PathKey, model: Union[str, dict, Callable] = "cg") -> float:
+def path_cost(path_key: PathKey, model: str | dict | Callable = "cg") -> float:
     """Cost of one copy flowing through one tensor-product path, per edge.
 
     ``model``: "paths" (1 per path, alias "uniform"), "cg" (nonzero CG coefficients), "dims"
@@ -145,7 +145,7 @@ def _weight_names(linear) -> list:
     return out
 
 
-def build_channel_spec(model, cost_model: Union[str, dict, Callable] = "cg") -> ChannelSpec:
+def build_channel_spec(model, cost_model: str | dict | Callable = "cg") -> ChannelSpec:
     """Build the type-I channel map of a (possibly pruned) Nequix model.
 
     ``cost_model``: "channel" gives every channel weight 1 (the budget of the BMuon paper);

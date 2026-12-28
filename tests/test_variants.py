@@ -1,19 +1,15 @@
-"""Figure 2 methods: Muon+GL prox, NuMuon direction, gradual-pruning mask, SVD compression."""
+"""Baselines and gradual pruning: group-lasso prox, NuMuon direction, pruning masks, schedules."""
 
-import sys
-from pathlib import Path
 
 import equinox as eqx
 import jax
 import jax.numpy as jnp
 import numpy as np
 import optax
+from helpers import small_model
 
-sys.path.insert(0, str(Path(__file__).parent))
-from helpers import energy, random_graph, small_model  # noqa: E402
-
-from bmuon.channels import build_channel_spec  # noqa: E402
-from bmuon.optimizer import (  # noqa: E402
+from bmuon.channels import build_channel_spec
+from bmuon.optimizer import (
     BMuonState,
     bmuon,
     find_bmuon_state,
@@ -21,7 +17,7 @@ from bmuon.optimizer import (  # noqa: E402
     map_bmuon_state,
     weight_decay_keys,
 )
-from bmuon.prune import magnitude_scores, select_channels  # noqa: E402
+from bmuon.prune import magnitude_scores, select_channels
 
 
 def _grads(params, seed):
@@ -106,7 +102,7 @@ def test_pruned_channels_stay_zero():
 
 
 def test_gradual_budget_schedule():
-    from bmuon.train import gradual_budget_schedule
+    from bmuon.schedules import gradual_budget_schedule
 
     g = {"prune_after_epochs": [1, 3], "levels": [0.2, 0.5]}
     f = gradual_budget_schedule(g, steps_per_epoch=10)  # phases [0,20) and [20,40)
@@ -120,7 +116,7 @@ def test_gradual_budget_schedule():
 
 
 def test_numuon_rank_schedule():
-    from bmuon.train import numuon_rank_schedule
+    from bmuon.schedules import numuon_rank_schedule
 
     r = numuon_rank_schedule({"final_rank": 0.25, "full_rank_frac": 0.1, "anneal_end_frac": 0.8}, 100)
     assert float(r(0)) == 1.0 and float(r(10)) == 1.0
@@ -141,25 +137,6 @@ def test_select_keeps_already_pruned_out():
     keep = select_channels(s, spec, 0.4, by="count", min_keep=1) & ~dead
     assert not keep[dead].any()
     assert abs((~keep).sum() - round(0.4 * spec.num_channels)) <= 2
-
-
-def test_svd_compress_matches_params_and_full_rank_is_exact():
-    from bmuon.experiments.fig2 import budgeted_params, slice_shapes, svd_compress
-
-    model = small_model(hidden="16x0e+8x1o+8x2e")
-    spec = build_channel_spec(model, cost_model="channel")
-    slice_shapes(model, spec)
-    total = budgeted_params(spec)
-    m_full, p_full, _ = svd_compress(model, spec, total)
-    g = random_graph()
-    e0, f0 = energy(model, g)
-    e1, f1 = energy(m_full, g)
-    np.testing.assert_allclose(e1, e0, rtol=1e-4, atol=1e-4)
-    assert p_full <= total
-    m_half, p_half, r = svd_compress(model, spec, total // 2)
-    assert p_half < total and r >= 1
-    e2, _ = energy(m_half, g)
-    assert np.isfinite(float(e2))
 
 
 def test_lowrank_polar_rank_deficient_is_finite():

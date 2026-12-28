@@ -1,7 +1,7 @@
-"""Section 6.2: inference time of Nequix vs the multiplicities entering the tensor product.
+"""Inference time of Nequix vs the multiplicities entering the tensor product.
 
-    python -m bmuon.experiments.speed --kernel --out bmuon/results/speed_3090 \
-        --cost-json bmuon/configs/costs_3090.json
+    python -m experiments.speed --kernel --out results/speed_3090 \
+        --cost-json configs/costs_3090.json
 
 Times jitted energy + forces on Si supercells (64, 216, 512 atoms) for
   * uniform shrinks of every multiplicity (fraction f of the copies kept),
@@ -30,11 +30,11 @@ import equinox as eqx
 import jax
 import numpy as np
 from ase.build import bulk
+from nequix.model import load_model
 
-from bmuon.experiments.common import bucket, pad, platform, to_graph
 from bmuon.model import with_tp_irreps
 from bmuon.prune import tp_irreps_summary
-from nequix.model import load_model
+from experiments.common import bucket, pad, platform, to_graph
 
 
 def structures(config, sizes):
@@ -113,7 +113,7 @@ def main():
     p.add_argument("--fractions", default="0.875,0.75,0.625,0.5,0.375,0.25,0.125")
     p.add_argument("--no-per-irrep", action="store_true")
     p.add_argument("--kernel", action="store_true", help="use OpenEquivariance kernels (GPU)")
-    p.add_argument("--out", default="bmuon/results/speed")
+    p.add_argument("--out", default="results/speed")
     p.add_argument("--cost-json", default=None)
     args = p.parse_args()
 

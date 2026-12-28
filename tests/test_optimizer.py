@@ -1,7 +1,5 @@
 """BMuon optimizer: reduction to Muon, allocation solver, channel scaling."""
 
-import sys
-from pathlib import Path
 
 import equinox as eqx
 import jax
@@ -9,19 +7,17 @@ import jax.numpy as jnp
 import numpy as np
 import optax
 import pytest
+from helpers import small_model
+from nequix.model import weight_decay_mask
 
-sys.path.insert(0, str(Path(__file__).parent))
-from helpers import small_model  # noqa: E402
-
-from bmuon.channels import build_channel_spec  # noqa: E402
-from bmuon.optimizer import (  # noqa: E402
+from bmuon.channels import build_channel_spec
+from bmuon.optimizer import (
     bmuon,
     find_bmuon_state,
     newton_schulz,
     solve_allocation,
     weight_decay_keys,
 )
-from nequix.model import weight_decay_mask  # noqa: E402
 
 
 def _random_grads(params, seed):

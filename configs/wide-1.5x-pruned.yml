@@ -1,0 +1,6 @@
+# Tensor products 1.5x wider than Nequix-MP-1, pruned during training back to its cost.
+base_config: gradual-bmuon-mu.yml
+out_dir: "runs/wide-1.5x-pruned"
+tp_expand: 1.5
+gradual:
+  levels: [0.0653, 0.1264, 0.1835, 0.2369, 0.2867, 0.333333]   # geometric in the kept cost

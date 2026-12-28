@@ -13,7 +13,6 @@ import os
 import e3nn_jax as e3nn
 import equinox as eqx
 import jax
-
 from nequix.layer_norm import RMSLayerNorm
 from nequix.model import MLP, Nequix, NequixConvolution, Sort
 
@@ -163,7 +162,10 @@ def apply_tp_config(model: Nequix, config: dict, key: jax.Array) -> tuple[Nequix
     if tp is None and not k:
         return model, None
     if tp is None:
-        tp = [e3nn.Irreps([(int(round(float(k) * m)), ir) for m, ir in conv.linear_1.irreps_out]) for conv in model.layers]
+        tp = [
+            e3nn.Irreps([(int(round(float(k) * m)), ir) for m, ir in conv.linear_1.irreps_out])
+            for conv in model.layers
+        ]
     tp = [e3nn.Irreps(s) for s in tp]
     if len(tp) != len(model.layers):
         raise ValueError(f"tp_input_irreps has {len(tp)} entries for {len(model.layers)} blocks")
@@ -173,7 +175,7 @@ def apply_tp_config(model: Nequix, config: dict, key: jax.Array) -> tuple[Nequix
         kw.update(mlp_init_scale=config["mlp_init_scale"], kernel=config["kernel"])
         convs.append(PrunableConvolution(jax.random.fold_in(key, t), tp_input_irreps=irreps, **kw))
     model = eqx.tree_at(lambda m: m.layers, model, convs)
-    return model, [str(getattr(c, "tp_input_irreps")) for c in convs]
+    return model, [str(c.tp_input_irreps) for c in convs]
 
 
 # ------------------------------------------------------------------ save / load

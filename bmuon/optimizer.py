@@ -16,7 +16,8 @@ optimizer reduces exactly to Nequix's Muon when the budget equals the total cost
 
 from __future__ import annotations
 
-from typing import Any, Callable, NamedTuple, Optional, Union
+from collections.abc import Callable
+from typing import Any, NamedTuple
 
 import jax
 import jax.numpy as jnp
@@ -26,7 +27,7 @@ from optax.transforms import _masking
 
 from bmuon.channels import ChannelSpec
 
-ScalarOrSchedule = Union[float, Callable[[jax.Array], jax.Array]]
+ScalarOrSchedule = float | Callable[[jax.Array], jax.Array]
 
 NS_COEFFS = (3.4445, -4.7750, 2.0315)
 
@@ -125,7 +126,7 @@ def scale_by_bmuon(
     ns_steps: int = 5,
     nesterov: bool = True,
     selective_wd=None,
-    rank_schedule: Optional[Callable] = None,
+    rank_schedule: Callable | None = None,
 ) -> optax.GradientTransformation:
     """BMuon direction for the matrices of ``spec``, including Muon's shape rescaling.
 
@@ -267,7 +268,7 @@ def prox_group_lasso(spec: ChannelSpec, lam: float, learning_rate: ScalarOrSched
     slices = {s.keypath: s for s in spec.slices}
     chan = {k: jnp.asarray(s.channel_ids) for k, s in slices.items()}
     lr = _as_schedule(learning_rate)
-    is_masked = lambda x: isinstance(x, _masking.MaskedNode)  # noqa: E731
+    is_masked = lambda x: isinstance(x, _masking.MaskedNode)
 
     def init_fn(params):
         del params
@@ -320,13 +321,13 @@ def bmuon(
     alpha: float = 0.5,
     refresh_every: int = 5,
     eps: float = 1e-6,
-    weight_decay: Optional[float] = None,
-    weight_decay_keys: Optional[set] = None,
-    selective_weight_decay: Optional[float] = None,
+    weight_decay: float | None = None,
+    weight_decay_keys: set | None = None,
+    selective_weight_decay: float | None = None,
     beta: float = 0.95,
     ns_steps: int = 5,
-    rank_schedule: Optional[Callable] = None,
-    group_lasso: Optional[float] = None,
+    rank_schedule: Callable | None = None,
+    group_lasso: float | None = None,
 ) -> optax.GradientTransformation:
     """BMuon on the budgeted matrices, optax.contrib.muon (Muon + AdamW) on the rest.
 
@@ -372,7 +373,6 @@ def bmuon(
 def weight_decay_keys(model) -> set:
     """Keystrs of the leaves Nequix applies weight decay to."""
     import equinox as eqx
-
     from nequix.model import weight_decay_mask
 
     mask = weight_decay_mask(model)
@@ -394,7 +394,7 @@ def map_bmuon_state(opt_state, fn):
     )
 
 
-def find_bmuon_state(opt_state) -> Optional[BMuonState]:
+def find_bmuon_state(opt_state) -> BMuonState | None:
     """Locate the BMuonState inside a (chained, partitioned, MultiSteps) optimizer state."""
     found = []
 

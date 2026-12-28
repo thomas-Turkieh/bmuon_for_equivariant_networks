@@ -1,0 +1,13 @@
+# Gradual pruning during training: channels are ranked by the learned allocation mu and removed
+# for good at six epochs, up to 90 % of the channel cost.
+base_config: nequix-mp-1-bmuon.yml
+out_dir: "runs/gradual-bmuon-mu"
+save_every_steps: 1000
+snapshot_every_epochs: 1
+gradual:
+  prune_after_epochs: [29, 38, 47, 56, 65, 74]
+  levels: [0.2, 0.4, 0.6, 0.7, 0.8, 0.9]       # cumulative fraction of the channel cost removed
+  by: "cost"
+  min_keep: 1                                  # never empty a (block, irrep) group
+  score: "alloc"
+  anneal_budget: true

@@ -1,19 +1,15 @@
 """Pruning: exported model = zeroed model, stays equivariant, survives save/load."""
 
-import sys
 import tempfile
-from pathlib import Path
 
 import numpy as np
 import pytest
+from helpers import energy, random_graph, small_model
 from scipy.spatial.transform import Rotation
 
-sys.path.insert(0, str(Path(__file__).parent))
-from helpers import energy, random_graph, small_model  # noqa: E402
-
-from bmuon.channels import build_channel_spec  # noqa: E402
-from bmuon.model import load_pruned, save_pruned  # noqa: E402
-from bmuon.prune import (  # noqa: E402
+from bmuon.channels import build_channel_spec
+from bmuon.model import load_pruned, save_pruned
+from bmuon.prune import (
     magnitude_scores,
     prune,
     select_channels,

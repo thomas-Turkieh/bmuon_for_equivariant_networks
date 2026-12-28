@@ -1,0 +1,16 @@
+model,optimizer,epochs,training_cost,force_mae,energy_mae
+"dense, 100 epochs",bmuon,100,100,34.353,10.605
+"dense, 100 epochs",muon,100,100,32.742,9.996
+"dense, 150 epochs",muon,150,150,31.268,9.486
+"dense, 200 epochs",muon,200,200,30.399,9.157
+"1.5x wide, pruned at fixed epochs",bmuon,100,125.4,33.805,10.104
+"1.5x wide, pruned with rule A",bmuon,117,145.3,33.269,9.967
+"1.5x wide, pruned with rule B",bmuon,173,215.5,31.928,9.452
+"2x wide, pruned at fixed epochs",bmuon,100,149.5,34.166,10.252
+"2x wide, pruned with rule A",bmuon,119,175.9,33.308,9.903
+"2x wide, pruned with rule B",bmuon,169,247.5,32.151,9.493
+"2x wide, pruned with rule C",bmuon,120,178.1,33.083,9.866
+"2.5x wide, pruned at fixed epochs",bmuon,100,172.8,34.31,10.251
+"2.5x wide, pruned with rule A",bmuon,119,200.8,33.836,9.993
+"2.5x wide, pruned with rule B",bmuon,174,292.2,32.749,9.566
+"3x wide, pruned at fixed epochs",bmuon,100,195.6,34.827,10.239

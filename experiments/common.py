@@ -7,7 +7,6 @@ import jax
 import jraph
 import numpy as np
 from ase.build import bulk
-
 from nequix.data import dict_to_graphstuple, preprocess_graph
 
 

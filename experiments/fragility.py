@@ -1,12 +1,12 @@
-"""Section 6.1 / 6.3: accuracy of a model after global type-I channel pruning, no fine-tuning.
+"""Accuracy of a model after global type-I channel pruning, no fine-tuning.
 
-    python -m bmuon.experiments.fragility --model models/nequix-mp-1.nqx \
-        --data $BMUON_DATA/mptrj-aselmdb --n-structures 2000 --out bmuon/results/fragility_muon.csv
+    python -m experiments.fragility --model models/nequix-mp-1.nqx \
+        --data $BMUON_DATA/mptrj-aselmdb --n-structures 2000 --out results/fragility_muon.csv
 
 Without --data, measures only the deviation from the unpruned model on toy crystals.
-For a BMuon run, pass --alloc bmuon/runs/<run>/alloc_epochNNN.npz --score alloc.
+For a BMuon run, pass --alloc runs/<run>/alloc_epochNNN.npz --score alloc.
 Channels are removed by zeroing their slices, which is exactly equivalent to the export
-(tested in bmuon/tests/test_prune.py) and avoids recompiling per pruning level.
+(tested in tests/test_prune.py) and avoids recompiling per pruning level.
 """
 
 from __future__ import annotations
@@ -16,11 +16,11 @@ import csv
 from pathlib import Path
 
 import numpy as np
+from nequix.model import load_model
 
 from bmuon.channels import build_channel_spec
 from bmuon.prune import magnitude_scores, normalize_by_group, select_channels, zero_channels
-from bmuon.experiments.common import platform, predict, to_graph, toy_structures
-from nequix.model import load_model
+from experiments.common import platform, predict, to_graph, toy_structures
 
 
 def load_structures(args, config):
@@ -60,7 +60,7 @@ def main():
     p.add_argument("--exclude-blocks", default="",
                    help="comma-separated blocks never pruned, e.g. 0 (species embedding)")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--out", default="bmuon/results/fragility.csv")
+    p.add_argument("--out", default="results/fragility.csv")
     args = p.parse_args()
 
     model, config = load_model(args.model, kernel=False)
